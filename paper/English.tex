@@ -1,0 +1,259 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage{fontspec,booktabs,graphicx,amsmath,amssymb,xcolor,fancyhdr}
+\usepackage[unicode,colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{17334A}
+\definecolor{sea}{HTML}{00766C}
+\setmainfont{Times New Roman}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[R]{\thepage}
+\fancyhead[L]{\small\color{sea}IO / MO \quad 2022--2026}
+\newcommand{\money}{\mathrm{CNY}}
+\newcommand{\figbreak}{\clearpage}
+\raggedbottom
+\fancyhead[R]{\small Conditional stress revaluation}
+\begin{document}\thispagestyle{empty}\vspace*{11mm}{\color{sea}\sffamily\bfseries IO \quad / \quad MO \quad \textbullet\quad 2022--2026}\par\bigskip{\color{ink}\LARGE\bfseries
+Does Modeling Implied Volatility Surface Dynamics Improve Portfolio Stress Tests?\par\medskip\Large Evidence from CSI 300 and CSI 1000 Index Options
+\par}\bigskip Edward Ji\par\medskip{\color{sea}\hrule}\bigskip\begin{abstract}
+A trader can specify two index returns and still have substantial uncertainty about the value of an option spread. We measure the incremental accuracy of letting two implied volatility surfaces move with those returns. We revalue an opening long CSI 300 and short CSI 1000 straddle portfolio using fixed contract volatility and an expanding ridge regression. The joint returns are supplied to both methods. Of 212 test intervals, 35 contain a fall of at least two percent in either index. Only 16 have comparable intraday marks. On those dates mean absolute error falls from CNY 34,465 to 18,668. The ranking reverses on the full validation subset. An independent settlement comparison covers all 35 events and yields a smaller improvement with block intervals spanning zero. Missing observations and small displayed depth limit inference about executable losses. An exploratory extension separates the value of obtaining additional maturities from the benefit of changing the model. The results support conditional repricing on a restricted set of books and dates. They leave the frequency of future shocks and trading profitability open.
+\end{abstract}
+\textbf{Keywords} \quad index options, implied volatility, conditional repricing, missing quotes, paired errors
+\clearpage
+\section{Introduction}
+\subsection{The cost of a relative volatility move}
+A desk holding long IO straddles and short MO straddles has two sources of volatility exposure. A parallel shock can obscure the loss when the short side reprices faster. Let the two local vegas per volatility point be $v_I$ and $v_M$. To first order the volatility component is $v_I h_I+v_M h_M$. If $v_I=-v_M$, a common shift gives zero, while a differential shift leaves $v_I(h_I-h_M)$. This observation motivates a conditional joint test. Our equal-lot book has no vega neutrality restriction. All reported scores use full revaluation.
+\subsection{Question and contribution}
+What would the same opening contracts be worth one trading session later if the indices moved by a specified pair of returns? The target is a conditional change in the marked value of a static book. Replaying observed moves makes the conditioning values identical across methods. We compare errors in currency after aggregating legs, examine unavailable observations along the exchange calendar and use independently marked settlements as a separate experiment. A control book can reveal whether a result depends on offsets between indices.
+\subsection{Main findings}
+On paired validation marks the frozen benchmark wins. On paired test marks the fitted dynamics win, particularly on large downside moves. An operational question remains even on days with accurate models. Could a desk have observed every leg at both endpoints? Of 35 downside days only 16 enter the original comparison. Nine of the 35 lack exit marks under a holdings-first audit. This motivates reporting coverage beside every loss estimate.
+\begin{figure}[!htb]\centering\includegraphics[width=0.96\linewidth]{figures/flow.pdf}
+\caption{The two index moves enter after the conditional rule is fitted. Exit option quotes are reserved for scoring.}
+\end{figure}
+\clearpage
+\section{Related Literature}
+\subsection{Option repricing under stress}
+Black's forward formulation \cite{black} gives a common pricing map for the two exercises. Re-inverting the opening midpoint supplies a transparent reference for each individual contract. Fixed-strike volatility, fixed relative moneyness and an imposed parallel shift encode different assumptions about an existing strike. A fixed-strike experiment can be repeated without specifying a common shift magnitude. This makes it the natural benchmark for our stated comparison.
+ 
+Dumas, Fleming and Whaley \cite{dfw} assess implied volatility functions against empirical pricing and hedging outcomes. Their distinction between fitting quotes and obtaining subsequent accuracy motivates our use of the next mark. A smaller fitting residual today has little direct economic value if the error in the change of a short option dominates tomorrow's portfolio estimate.
+\subsection{Surface changes and dependence across markets}
+Cont and da Fonseca \cite{cont} document how option surfaces evolve through a small number of factors. Here the six coordinates are chosen analytically so that slope, curvature and tenor interactions can be inspected. Ridge shrinkage \cite{ridge} stabilizes the coefficients when the market decline feature and the common return move together. The shock specification can distinguish a broad sell-off from a widening small-cap discount. The comparison against fixed IV measures the contribution of the entire transformation. It cannot identify a unique contribution from one spread feature.
+
+Gatheral and Jacquier \cite{svi} discuss how admissibility restrictions can be built into a volatility parametrization. The quadratic fit used here trades such guarantees for a low-dimensional local description. We therefore test repriced calls for strike and term inconsistencies and report the observations that fail. Those tests concern a finite grid.
+\clearpage
+\section{Data and Portfolio Construction}
+\subsection{Prices available at the valuation time}
+The session panel runs from 22 July 2022 through 30 November 2026. The trading calendar supplies 1,056 dates. We align the CSI 300 and CSI 1000 series with IO and MO at 14:55 China time. The intraday feeds come from TqSdk. The listed roster and settlement controls use 53 monthly CFFEX files. The contemporaneous chain uses two nearby expiries and a window of nine strikes per root and maturity. We look back at most 15 seconds from the cutoff, retaining the timestamp of each valid two-sided mark. Different timestamps inside the window leave residual synchronization error. The independent clock audit checks the exported observations against the cutoff.
+\begin{table}[!htb]\centering\small
+\caption{Quote and training audit. The wider chain is supplementary.}
+\begin{tabular}{lrr}\toprule
+Quantity & Original & Wider\\\midrule
+Clean marks & 66,926 & 91,721\\
+Inverted IV & 66,920 & 91,715\\
+Adjacent training pairs & 564 & 750\\
+\bottomrule\end{tabular}\end{table}
+\subsection{Discounting, parity and inversion}
+At 14:55 the day's 11:00 Shibor fixing is available. For eight simple rates $s_j$ with approximate tenors $d_j$ we interpolate $\log(1+s_jd_j/360)$ over days to obtain $-\log D(T)$, and use $r=-\log D/T$. This is a funding proxy. For each expiry at least three matched call-put pairs provide intervals
+\[
+ K+(C_b-P_a)/D\le F\le K+(C_a-P_b)/D .
+\]
+The near-strike estimator uses the opening quotes and records conflicts. A rejected expiry contributes no fitted data. Individual options are inverted at the midpoint. Six observations per chain fail the admissible inversion screen. Strike selection, rate interpolation and mark validation precede dynamic training.
+\subsection{A static book reset at each opening mark}
+At the opening observation retain strikes with both sides quoted, 14--65 days remaining and full spread at most 20\% of mid for each leg. Rank by distance to 30 days, then by absolute log moneyness, then by lower strike. Buy ten IO calls and ten IO puts at the selected pair and sell ten of each MO option. Each point is CNY 100 per lot. Equal lots preserve the size of the contracts' unequal exposures. Each day starts a separate position, frozen to the next observation. Large directional and relative volatility moves can interact.
+\clearpage
+\section{Stress Revaluation Methods}
+\subsection{Benchmark A: fixed contract volatility}
+For contract $i$ on index $u$, write $F$ for its opening forward, $K$ for its strike, $T$ for its year fraction, $r$ for the opening continuously compounded rate and $s=+1$ for a call or $-1$ for a put. With $\Phi$ the standard Gaussian distribution function, the Black price is
+\[
+ B=e^{-rT}s[F\Phi(sd_1)-K\Phi(sd_2)],\quad
+ d_1=\frac{\log(F/K)}{\sigma\sqrt T}+\frac{\sigma\sqrt T}{2},\quad d_2=d_1-\sigma\sqrt T.
+\]
+The derivatives of $B$ imply a positive vega $e^{-rT}F\phi(d_1)\sqrt T$ at positive maturity and finite positive volatility. Strict bounds between discounted intrinsic and the value at $\sigma=5$ permit unique bisection inside the bracket. Our numerical check reprices accepted observations within $10^{-6}$ index points. For a shock $R_u$ measured in decimals, set $F'=F(1+R_u)$ and $T'=T-h/365$ for the actual number $h$ of calendar days. A retains each opening IV. Both methods freeze the opening rate and proportional forward basis. Residual changes in carry and rates can therefore affect both errors.
+\subsection{Two weighted cross-sectional fits}
+\[
+ x=10\log(K/F),\quad y=\log(365T/30),\qquad
+ b=(1,x,x^2,y,xy,y^2)^\top,\quad S_u=b^\top\theta_u .
+\]
+\[
+ \widehat\theta_u=\arg\min_\theta\sum_i
+ \frac{(\sigma_i-b_i^\top\theta)^2}{1+(10w_i/m_i)^2}
+ +0.01\sum_{j=2}^{6}\theta_j^2 .
+\]
+Here $w_i$ is full spread and $m_i$ midpoint. Calls at or above the forward and puts below it enter within $|\log(K/F)|\le .2$ and with at least five days remaining. Each root needs eight observations across two or more maturities. The penalty stabilizes a fit when two maturity coordinates alone cannot separately identify a quadratic tenor profile. Only the data at the opening mark determine this fit. The fitted region can be narrow on a volatile day.
+\begin{figure}[!htb]\centering\includegraphics[width=0.85\linewidth]{figures/surfaces.pdf}
+\caption{14 January 2026. Dots denote eligible contracts. Each panel uses its own fitted IV scale. The rectangle includes interpolation and possible extrapolation beyond the local quotation hull.}
+\end{figure}
+\clearpage
+\subsection{Model C: surface response to a joint index shock}
+Let $a=50(R_I+R_M)$ and $b_s=100(R_M-R_I)$ be the average return and return spread in percentage points. For each valid consecutive pair $j$ the training response is the change in a single fitted coefficient. For each root and each of its six coordinates we estimate
+\[
+ z=(1,a,\min(a,0),b_s,|b_s|)^\top,\quad
+ \hat\beta_{u,k,t}=\arg\min_\beta\sum_{j:\,e_j\le t}
+ (\theta_{u,k,e_j}-\theta_{u,k,d_j}-z_j^\top\beta)^2+
+ \sum_{l=2}^{5}\beta_l^2 .
+\]
+The common-return hinge allows a different downside slope. The spread and its magnitude allow asymmetric responses to relative moves. Each intercept is free. The opening state uses the coefficients $\theta_{u,t}$ and the shock maps them into $\theta'_{u,k}=\theta_{u,k,t}+z^\top\hat\beta_{u,k,t}$. One complete pair requires two adjacent trading days with both surfaces available on each day. A failed Wednesday costs both Tuesday--Wednesday and Wednesday--Thursday. The expanding history starts after 60 usable pairs, an operational choice that supplies multiple observations per slope. It cannot secure tail support. The rule imposes the same coefficient response in quiet and turbulent regimes for identical shocks. Differences in initial shape still affect individual contracts.
+\subsection{From coefficients to a position mark}
+\[
+ \sigma'_{i,C}=\sigma_{i,t}+
+ b(F',K,T')^\top\theta'_u-b(F,K,T)^\top\theta_{u,t}.
+\]
+\[
+ \widehat{P}_m=100\sum_i q_i[B(F'_i,K_i,T'_i,\sigma'_{i,m},s_i,r_i)-m_{i,t}],
+ \quad P=100\sum_i q_i(m_{i,e}-m_{i,t}).
+\]
+Inserting and subtracting $b(F',K,T')^\top\theta_{u,t}$ splits the increment into motion across the opening surface and a change in its shape. The opening contract residual survives. At zero time and zero shock the implementation explicitly sets the increment to zero. At positive horizon a zero return can still shift IV. Positions with any missing prediction, expired leg or nonpositive estimated IV are excluded from paired scoring. The two methods share the same rate and forward error, but nonlinear aggregation can change their ranking.
+\clearpage
+\section{How We Separate Dates, Select Stress Events and Score Losses}
+\subsection{Expanding estimation and the one-session information cutoff}
+We partition by the date of the exit observation. At the start $d$, we can measure the change from the previous session into $d$. The next pair $(d,e)$ becomes part of training only after the estimates for that pair have been emitted. Let $\mathcal F_d$ denote the information up to the opening snapshot. Both revaluations are functions $g_m(\mathcal F_d,R_{d,e})$. The specific move $R_{d,e}$ is known ex post for replay. Exit forwards, IVs and marks are withheld from the estimator. The full trading calendar fixes the interval length before quote screening. We audit the training count for each recorded transition against the number of earlier valid adjacent pairs.
+\begin{table}[!htb]\centering\small
+\caption{Intervals assigned by exit. The first 60 intervals are reserved for warm-up.}
+\begin{tabular}{lrrrr}\toprule
+Split & End date & Scheduled & Paired & Downside pairs\\\midrule
+Development & 2025-03-05 & 572 & 406 & 32/49\\
+Validation & 2026-01-13 & 211 & 78 & 2/5\\
+Test & 2026-11-30 & 212 & 87 & 16/35\\
+\bottomrule\end{tabular}\end{table}
+\subsection{Downside dates, consecutive episodes and exclusions}
+The main stress indicator is $I=\mathbf{1}\{\min(R_I,R_M)\le-0.02\}$. A day of opposite signs can qualify. Group adjacent stress intervals before dropping unscored observations. This avoids treating a gap inside a drawdown as two independent crashes. On the test calendar there are 29 such episodes. The conditioning rule was fixed locally before scoring. The study was privately developed; there was no external registration. Observed joint shocks describe the replay population. The downside rule leaves large rallies outside the primary tail comparison.
+\subsection{Paired error, understated losses and calendar blocks}
+\[
+ L_{m,t}=|\widehat P_{m,t}-P_t|,\quad G_t=L_{C,t}-L_{A,t},\quad
+ \widehat\Delta=\frac{\sum_t I_t M_t G_t}{\sum_t I_t M_t}.
+\]
+$M_t$ denotes a scored pair. The all-day version sets $I_t=1$. A negative mean favors C. Report missed loss as $(\widehat P_m-P)_+$ on actual losing days and count strictly positive misses. For the block procedure, draw circular runs of 5 or 10 adjacent slots from the full calendar, truncate to the original length, and average eligible gaps within each of 2,000 resamples. We withhold percentile intervals below 20 pairs. Resampling holds the fitted forecasts fixed. It captures temporal clustering in scores, conditional on the recorded availability pattern.
+\clearpage
+\section{Results}
+\subsection{Who enters the comparison?}
+\begin{figure}[!htb]\centering\includegraphics[width=0.96\linewidth]{figures/calendar.pdf}
+\caption{Read across each row. Left labels give the first exit date in each row. A missing observation can occur precisely when risks differ most.}
+\end{figure}
+An opening-surface-first classification assigns 98 of the 212 intervals to a missing opening fit and 27 to missing exits. For downside days the same order labels 16 as opening failures and three as exit failures. Counting available contracts before surface requirements gives a different decomposition. Three downside dates have no eligible book, nine more lack next marks and seven further dates lack a surface despite matched legs. Both orders identify the same 16 scored dates. Changing the order changes the diagnosis and the cost of a possible repair.
+
+Of all 1,055 adjacent intervals, 78 precede sufficient training and another 321 have insufficient opening chains after the threshold. The remaining 656 allow a conditional fit. Test histories contain at least 494 prior pairs, so a 30- or 120-pair gate would retain the same expanding fit on those dates. Changing the number of previous observations retained at each fit would be a different experiment.
+\subsection{Paired performance across periods}
+\begin{table}[!htb]\centering\small
+\caption{Main straddle, CNY per book. The two periods use different paired subsets.}
+\begin{tabular}{lrrrr}\toprule
+Period & Pairs & MAE A & MAE C & C minus A\\\midrule
+Validation & 78 & 6,909 & 9,056 & +2,147\\
+Test & 87 & 17,494 & 13,491 & $-4,003$\\
+Test downside & 16 & 34,465 & 18,668 & $-15,796$\\
+\bottomrule\end{tabular}\end{table}
+The dynamic method has lower error on 52 of 87 dates. The 95\% block intervals for the all-date mean difference are $[-7451,-1221]$ and $[-7552,-787]$ yuan for five and ten sessions. The validation reversal prevents a claim of stable dominance. The principal downside comparison has only 16 pairs, below the threshold for either interval. These figures concern the static portfolio; the methods share much of their directional exposure.
+\clearpage
+\subsection{Loss understatement and event concentration}
+\begin{figure}[!htb]\centering\includegraphics[width=0.96\linewidth]{figures/errors.pdf}
+\caption{The 87 matched portfolios. The right panel retains gaps at unobserved intervals. Red in panel B indicates that C is less accurate.}
+\end{figure}
+Thirteen of the sixteen paired downside observations are losses. A understates all thirteen and C understates ten. Averaged over the thirteen losses, the positive shortfall falls from CNY 38,013 to 15,489. The downside RMSE also falls, from 47,647 to 26,413. The large miss on 20 July illustrates why ranking alone does not answer a desk's loss-budget question.
+\begin{table}[!htb]\centering\small
+\caption{The largest improvement and deterioration in paired absolute error. Exit date, CNY.}
+\begin{tabular}{lrrrr}\toprule
+Exit & Mark & A & C & Gap\\\midrule
+2026-07-20 & $-142800$ & 7072 & $-59476$ & $-66548$\\
+2026-05-21 & $-44200$ & $-41055$ & $-74377$ & 27032\\
+\bottomrule\end{tabular}\end{table}
+Over 17--20 July, CSI 300 gained 1.47\% while CSI 1000 fell 3.03\%. The IO straddle lost 2,500 yuan and the short MO pair lost 140,300. C corrected the sign of the portfolio change but still missed 83,324 yuan of loss. On 20--21 May both indices fell. The short MO put actually lost 152,600 yuan. C estimated a loss of 192,087 on it, leaving a larger portfolio error even though it improved the MO call estimate. Cases were chosen by the extremal realized error difference and have illustrative status.
+\clearpage
+\section{Robustness and Additional Analyses}
+\subsection{Control positions and quote uncertainty}
+For the single-index IO and MO short puts (two lots), stress-day MAE falls from 1,604 to 1,252 yuan on 18 dates and from 4,951 to 3,315 on 17 dates respectively. The IO long straddle falls from 12,703 to 7,891, and the MO long straddle from 40,847 to 21,119. Positions are selected separately by the opening rule. Counts can differ across rows. The initial futures hedge uses rounded IF or IM contracts. In the MO short-put control, hedged C scores 3,177 versus 3,315 unhedged. Lot rounding and basis changes survive hedging. The interval contains no intraday adjustments.
+
+For a midpoint change $P$, move the endpoints within their respective spreads. The portfolio radius is $H=50\sum_i |q_i|(w_{i,t}+w_{i,e})$. Evaluate $|C-p|-|A-p|$ at both ends of $[P-H,P+H]$ and at the estimates inside the band. These are the breakpoints of a piecewise linear function. On the 16 downside dates the resulting mean bounds are $[-16662,-14621]$ yuan, with 12 definite C wins, three A wins and one ambiguous case. None of the sixteen establishes sufficient displayed depth across all legs and both ends for ten lots. This check holds model inputs fixed and varies the scoring mark.
+\subsection{Input scaling and the choice of penalty}
+In the later specification check each training history supplies its own means and population standard deviations. A constant feature after centering is set to zero. The reduced fit retains the common return and the signed spread. Standardization at penalty 1 changes test MAE by about one yuan. At penalty 10 the reduced specification improves validation and worsens testing. Retaining both hinge terms is a choice for continuity with the original model. The exercise reuses the inspected test sample.
+\begin{table}[!htb]\centering\small
+\caption{Paired MAE, CNY. Last column uses the 16 paired downside dates.}
+\begin{tabular}{lrrr}\toprule
+Specification & Validation & Test & Downside\\\midrule
+Original C & 9056 & 13491 & 18668\\
+Scaled 1 & 9057 & 13490 & 18661\\
+Scaled 10 & 9015 & 13538 & 18788\\
+Scaled 100 & 8768 & 13978 & 19954\\
+Reduced 10 & 8700 & 14128 & 21615\\
+\bottomrule\end{tabular}\end{table}
+\clearpage
+\subsection{Wider chains and fallback rules}
+We widened both roots to three expiries after seeing the original attrition. The opening book remains fixed across the comparison. All 16 original downside dates remain. For the 20 matched downside dates the mean paired error difference is $-10,760$ yuan. The two block intervals are $[-20463,-2140]$ and $[-20198,-2266]$. This comparison includes a changed training history as well as four additional events. Fitting the larger chain on every available date can change scores on dates that already had enough quotes.
+
+A separate routing rule first uses the original fit when available. If that fails it uses the wider chain, then the opening fixed volatilities. A decision can be made using only opening availability. An exit mark is still required for the audit. Of 212 dates, 19 lack a qualifying book and 47 more lack exit marks. Opening information permits more estimates than can subsequently be scored. We use common marks for the fallback comparison.
+\begin{table}[!htb]\centering\small
+\caption{Exploratory routing. Columns 2--4 count the method actually used.}
+\begin{tabular}{lrrrrr}\toprule
+Days & C & Wider & A fallback & A MAE & Routed MAE\\\midrule
+146/212 & 87 & 25 & 34 & 17057 & 14552\\
+23/35 & 16 & 4 & 3 & 31800 & 20051\\
+\bottomrule\end{tabular}\end{table}
+Every day assigned to A contributes exactly zero paired difference by construction. The combined rule gains 2,505 yuan per scored interval on average. The 34 additional dates with a fixed mark improve service coverage and dilute the mean differential. Future evaluation should record which rule was chosen before the outcome is known.
+\subsection{Settlement prices on a separate clock}
+Exchange settlement marks and daily index closes permit all 35 downside dates to be evaluated. This experiment uses its own forwards, training path and positive settlement marks, including thinly traded contracts. A scores 28,015 and C 20,361 yuan. C wins 21 dates. The five-session interval is $[-15838,409]$, and the ten-session interval is $[-16190,2479]$. Both include zero. The marking convention, time and chain all change together. This exercise cannot identify the intraday values of the missing portfolios.
+\clearpage
+\section{Application and Limitations}
+\subsection{Reading the joint stress tool}
+For each root select the index return and the change in near-month at-the-money IV. The forecast at unit strike-to-forward ratio for the shortest fitted expiry gives the reference change. A manual change of that value translates the conditional surface by the difference. The grid has 29 by 29 IO nodes and 37 by 37 MO nodes. A cell represents a joint assumption chosen by the user. The axes have wider steps in the tails. Two selected cells define the portfolio scenario. Both models use the elapsed calendar time to the next session. Leg signs determine the direction of the estimated change. The interface reports the mark change from the valuation snapshot. The opening price paid by a particular account requires its own cost data.
+\subsection{What can go wrong on a trading desk?}
+A desk running intraday gamma scalping can end the day near its starting index and still have traded a large volume during a reversal. Reconstructing that outcome requires time-stamped rehedging rules, fills, slippage and fees. A static one-session comparison cannot identify that path. When C produces a mild IV rise after a large adverse move, a desk can increase the manual shock to explore a loss limit. Such a choice encodes a separate judgement. The historical cases measure error only where the joint move and marks have actually been observed.
+
+A sparse chain also concentrates the fit near the forward. Extrapolating a local quadratic can give a negative IV or slopes inconsistent with strike spreads. A return shock beyond historical support can compound both problems. The offline historical view flags moves outside the past joint hull. Manual overrides have no estimated probability. Execution, financing calls and a path to liquidation require separate data.
+\section{Conclusion}
+For this book a dynamic response improves paired test marks in the available downside subset. Its most serious practical error is a large remaining loss underestimate on a divergence day. Requiring a full dynamic fit also leaves sizeable gaps. The fixed benchmark wins in validation and remains a usable fallback when a held quote survives but the wider chain fails. The strongest next test would freeze the routing rule before new observations arrive and measure how often each rule misses a specified loss limit across a wider family of opening positions.
+\clearpage\begin{thebibliography}{9}
+\bibitem{black} Black, F. (1976). The pricing of commodity contracts. \emph{Journal of Financial Economics} 3, 167--179. \url{https://doi.org/10.1016/0304-405X(76)90024-6}
+\bibitem{dfw} Dumas, B., J. Fleming and R. Whaley (1996). Implied Volatility Functions: Empirical Tests. NBER Working Paper 5500. \url{https://www.nber.org/papers/w5500}
+\bibitem{cont} Cont, R. and J. da Fonseca (2002). Dynamics of implied volatility surfaces. \emph{Quantitative Finance} 2, 45--60. \url{https://doi.org/10.1088/1469-7688/2/1/304}
+\bibitem{ridge} Hoerl, A. E. and R. W. Kennard (1970). Ridge regression: biased estimation for nonorthogonal problems. \emph{Technometrics} 12, 55--67. \url{https://doi.org/10.1080/00401706.1970.10488634}
+\bibitem{svi} Gatheral, J. and A. Jacquier (2014). Arbitrage-free SVI volatility surfaces. \emph{Quantitative Finance} 14, 59--71. \url{https://arxiv.org/abs/1204.0646}
+\end{thebibliography}
+\subsection*{Market sources}
+China Financial Futures Exchange, historical data and listed contracts, \url{https://www.cffex.com.cn/}. China Foreign Exchange Trade System, Shibor historical fixings, \url{https://www.chinamoney.com.cn/english/bmkshb/}. ShinnyTech, TqSdk, historical quote access, \url{https://doc.shinnytech.com/tqsdk/latest/}. Intraday results require licensed historical access. A local copy of the fixing series was retrieved through a distributor and checked against source observations on selected dates.
+\clearpage\appendix
+\section{Pricing and Admissibility Checks}
+For a fixed expiry convert stressed puts to undiscounted calls using parity at the conditional forward. Consecutive slopes of call values in increasing strike order must lie in $[-1,0]$ and be nondecreasing. The proof follows by applying the same inequalities to the piecewise linear payoff and taking its positive discounted expectation. For the calendar comparison normalize both strike and undiscounted call by their own forwards. With deterministic proportional carry, the normalized underlying is a martingale. Conditional Jensen applied to $(S/F-k)^+$ implies that the normalized expected payoff cannot decrease with maturity. On a shared strike range, compare convex lower bounds from neighboring supporting lines with later upper chords. Interpolation-sensitive comparisons are flagged separately.
+\begin{table}[!htb]\centering\small
+\caption{All available opening chains in the test window, by model. Each cell counts expiry slices.}
+\begin{tabular}{lrrrr}\toprule
+Chain & Model & Strike passes & Violations & Unreliable term checks\\\midrule
+Original & A & 676 & 4 & 4\\
+Original & C & 676 & 4 & 4\\
+Wider & A & 1192 & 10 & 12\\
+Wider & C & 1192 & 10 & 12\\
+\bottomrule\end{tabular}\end{table}
+Applying a common date-level screen to every model and expiry leaves 85 of the 87 paired dates and 14 of 16 downside dates. The respective mean gaps become $-2,749$ and $-9,871$ yuan. The wider chain retains 107 and 18 with gaps of $-1,615$ and $-6,264$. The excluded observations carry considerable weight. The screen is retrospective. A model using it at the desk would have to evaluate the selected hypothetical shock before using the resulting marks.
+\clearpage
+\section{A Four-Leg Calculation}
+Consider the interval ending on 20 July 2026. The opening history contains 522 pairs. In the first row, a call rises from 133.6 to 170.7. Multiplication by ten contracts and 100 per point gives CNY 37,100. The MO put moves from 306.7 to 475.6. Its signed position of negative ten converts a positive price change into the largest loss. The table rounds the individual marks after aggregation.
+\begin{table}[!htb]\centering\small
+\caption{Opening and exit mids in points. Signed leg changes in CNY.}
+\begin{tabular}{lrrrrr}\toprule
+Leg & Open & Exit & A & C & Mark\\\midrule
+IO 4500 C & 133.6 & 170.7 & 30099 & 31096 & 37100\\
+IO 4500 P & 140.2 & 100.6 & $-35927$ & $-34930$ & $-39600$\\
+MO 7100 C & 314.0 & 285.4 & 114082 & 79813 & 28600\\
+MO 7100 P & 306.7 & 475.6 & $-101182$ & $-135455$ & $-168900$\\
+Total & & & 7072 & $-59476$ & $-142800$\\
+\bottomrule\end{tabular}\end{table}
+\section{Coverage and Selection}
+Let $p=16/35$ and let $\Delta_{\rm miss}$ be the unobserved mean gap under an assumed continuation of the opening policy on missing events. Then the full-event gap would be $p(-15796.36)+(1-p)\Delta_{\rm miss}$. A mean deterioration of about CNY 13,302 on each omitted day would erase the observed gain. This is a sensitivity threshold. Where a book cannot be formed, such a continuation itself requires an assumption. We neither impute that portfolio nor attribute an observed loss to it.
+\section{Supplementary Event Splits}
+Of the 16 paired stress observations, 12 have CSI 1000 trailing by at least one percentage point. Their mean gap is $-18,910$ yuan. The remaining four have a spread inside one point and a mean gap of $-6,457$. This composition gives little information about the opposite direction of divergence. The wider test and the ridge specification comparisons were added after the initial evidence became available.
+\section{Replication}
+Retain licensed snapshots locally. Run the quote and settlement audits before interpreting the release. Compare the calendar, locked digests, selection trace, paired losses and chain checks in that order. The source package documents the public aggregate tables and the data-dependent scripts. Figures are rendered from the fitted observations and the complete test calendar. The Chinese manuscript uses identical equations and underlying figures.
+\clearpage
+\section{Additional Stress Events and Missing Outcomes}
+\subsection{Upward moves, dispersion and larger declines}
+The table reuses the opening four-leg straddle and all eligible marks. The additional definitions were inspected after the original sample. A session can enter several rows. The relative-return split is unsigned and measures disagreement between indices. The few scored rallies make it especially difficult to generalize to short calls.
+\begin{table}[h]\centering\caption{Test sessions, paired amounts in CNY.}
+\begin{tabular}{lrrrr}\toprule
+Screen & Available / total & A MAE & C MAE & C wins\\\midrule
+Either down 2\% or more & 16/35 & 34,465 & 18,668 & 13\\
+Either up 2\% or more & 13/28 & 13,450 & 12,072 & 8\\
+Absolute spread at least 1 pp & 36/80 & 24,298 & 16,210 & 27\\
+Either down 3\% or more & 8/17 & 47,371 & 26,056 & 6\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=.97\linewidth]{figures/sensitivity.pdf}
+\caption{Counterfactual sensitivity to the mean gap on omitted downside dates. The horizontal axis contains assumptions. The observed 16 dates anchor the vertical intercept.}\end{figure}
+\subsection{Why the book changes the interpretation}
+The alternative relative short-put book has stress MAE of 4,126 under A and 2,595 under C, yet has no realized loss on the sixteen paired downside dates. Its smaller mean error tells us little about underestimating a loss on this subset. The initial index futures hedge of the primary straddles leaves the two mean errors at 34,465 and 18,668. A single risk score can hide a nearly flat initial delta and a substantial exposure to joint changes in the wings. The appropriate interpretation depends on which legs remain open through the event.
+\end{document}
