@@ -43,3 +43,7 @@ Data rights remain with the respective providers. Use your own authorized data a
 Run python3 regimes.py for the upside, dispersion and deeper decline screens after preparing test/daily.csv. The four aggregate CSV files are released for readers without a data subscription. The original stress subset is defined before the supplementary screens. See Appendix D. For asset licensing, retain local venue archives and vendor history outside the public folder.
 
 The main study uses Shanghai Interbank Offered Rate (Shibor) quotes. The standard 14:55 observation precedes the daily close. The strikes and maturities are chosen before exit marks enter. Position selection and stress-date conditioning are distinct steps. Readers can inspect the empirical formula in model.py and the opening-to-exit order in replay.py.
+
+## Chronological release audit
+
+Run `python3 -B chronology.py private/primary` on the licensed primary panel. The check walks the exchange calendar, independently counts all earlier adjacent fits at every origin, rebuilds the opening holdings, and reproduces the published MAE and RMSE for both methods in each period. For each split it also removes later prices and chains at the first scored exit and compares the full sequence through that exit. This tests future-data dependence in replay. Upstream source revisions and the choice of snapshots require separate review. Use Python with assertions enabled.
